@@ -1,5 +1,7 @@
 # UrbanMine Twin
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25453072.svg)](https://doi.org/10.5281/zenodo.25453072)
+
 Dynamic Urban Mining E-Waste Digital Twin & Polyglot Econometric Research Pipeline (**Python → R → Stata**) paired with an interactive React/TypeScript research workbench.
 
 ## Architecture Overview
@@ -62,8 +64,22 @@ npm run dev
 - Stata ado module: `packages/stata/`
 - Citation metadata: `CITATION.cff`
 
-## Author
+## Author & Citation
 
 - **Samuel Asumadu Sarkodie** (Independent Researcher)
 - Email: `asumadusarkodiesamuel@yahoo.com`
 - ORCID: https://orcid.org/0000-0001-5035-5983
+- Repository: https://github.com/azontoghost/urbanmine
+- Archival DOI: https://doi.org/10.5281/zenodo.25453072 (Concept DOI: `10.5281/zenodo.25453071`)
+
+```bibtex
+@software{sarkodie2026urbanmine,
+  author       = {Sarkodie, Samuel Asumadu},
+  title        = {{UrbanMine Twin: City-Scale Dynamic Urban Mining E-Waste Digital Twin \& Polyglot Econometric Research Pipeline}},
+  year         = {2026},
+  publisher    = {Zenodo},
+  version      = {v1.0.0},
+  doi          = {10.5281/zenodo.25453072},
+  url          = {https://github.com/azontoghost/urbanmine}
+}
+```

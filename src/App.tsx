@@ -173,10 +173,12 @@ function AppContent() {
 
   const BIBTEX_ENTRY = `@software{sarkodie2026urbanmine,
   author       = {Sarkodie, Samuel Asumadu},
-  title        = {{UrbanMine Twin: Dynamic Urban Mining E-Waste Digital Twin & Polyglot Econometric Pipeline}},
+  title        = {{UrbanMine Twin: City-Scale Dynamic Urban Mining E-Waste Digital Twin \\& Polyglot Econometric Research Pipeline}},
   year         = {2026},
-  version      = {1.0.0},
-  url          = {https://orcid.org/0000-0001-5035-5983}
+  publisher    = {Zenodo},
+  version      = {v1.0.0},
+  doi          = {10.5281/zenodo.25453072},
+  url          = {https://github.com/azontoghost/urbanmine}
 }`;
 
   const handleCopyBibtex = async () => {
@@ -265,10 +267,12 @@ function AppContent() {
 
     const bibtex = `@software{sarkodie2026urbanmine,
   author       = {Sarkodie, Samuel Asumadu},
-  title        = {{UrbanMine Twin: Dynamic Urban Mining E-Waste Digital Twin & Polyglot Econometric Pipeline}},
+  title        = {{UrbanMine Twin: City-Scale Dynamic Urban Mining E-Waste Digital Twin \\& Polyglot Econometric Research Pipeline}},
   year         = {2026},
-  version      = {1.0.0},
-  url          = {https://orcid.org/0000-0001-5035-5983}
+  publisher    = {Zenodo},
+  version      = {v1.0.0},
+  doi          = {10.5281/zenodo.25453072},
+  url          = {https://github.com/azontoghost/urbanmine}
 }
 `;
     const entries: ZipInputEntry[] = [

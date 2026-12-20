@@ -19,5 +19,7 @@ keywords:
   - stochastic optimization
 license: MIT
 repository-code: "https://github.com/azontoghost/urbanmine"
+doi: 10.5281/zenodo.25453072
+url: "https://doi.org/10.5281/zenodo.25453072"
 version: "1.0.0"
 date-released: "2026-12-20"
