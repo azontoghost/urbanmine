@@ -172,7 +172,7 @@ def test_mrio_smilp_and_lca_pareto() -> None:
 def test_unified_bundle_three_format_figures_and_hygiene() -> None:
     assert PUBLIC_BUNDLE.exists(), "Missing public/data/pipeline_bundle.json"
     bundle = json.loads(PUBLIC_BUNDLE.read_text(encoding="utf-8"))
-    assert bundle["schemaVersion"] == "2.1.0"
+    assert bundle["schemaVersion"] == "2.2.0"
     assert bundle["stages"]["python"]["unuKeysCount"] == 54
     assert bundle["stages"]["stata"]["csdidSpecsCount"] == 12
     assert len(bundle["model1"]["tradeCorridors2024"]) >= 1
@@ -192,6 +192,7 @@ def test_unified_bundle_three_format_figures_and_hygiene() -> None:
         "fig3_csdid_event_study",
         "fig4_mrio_valorization",
         "fig5_global_cities_ore_density",
+        "fig6_city_inequality_heterogeneity",
     ]:
         for ext in ("png", "svg", "pdf"):
             fp = FIGURES_DIR / f"{stem}.{ext}"
@@ -201,6 +202,9 @@ def test_unified_bundle_three_format_figures_and_hygiene() -> None:
         list((ROOT / "src").rglob("*"))
         + list((ROOT / "pipeline").rglob("*"))
         + list((ROOT / "packages").rglob("*"))
+        + list((ROOT / "paper").glob("*.tex"))
+        + list((ROOT / "submission").glob("*.tex"))
+        + list((ROOT / "submission").glob("*.md"))
         + [ROOT / "README.md", PUBLIC_BUNDLE]
     )
     for target_file in files_to_check:
@@ -280,3 +284,56 @@ def test_reusable_packages_importable() -> None:
     assert abs((stock[-1] - stock[-2]) - (inflows[-1] - waste[-1])) < 1e-10
     anom = compute_leakage_anomaly_index(np.array([500.0]), np.array([200.0]), 0.4)
     assert float(anom[0]) > 0.0
+
+
+def test_exiobase_city_inequality_submission_and_git_policy() -> None:
+    import re
+    import subprocess
+
+    mrio = pd.read_parquet(PROCESSED / "mrio_toxicity_flows.parquet")
+    assert (mrio["mrio_source"] == "exiobase_3_8_2_zenodo_live").all()
+
+    lorenz = pd.read_parquet(PROCESSED / "city_lorenz_curves.parquet")
+    assert len(lorenz) > 10
+
+    sens = pd.read_parquet(PROCESSED / "city_downscaling_sensitivity.parquet")
+    assert len(sens) == 4
+    assert (sens["spearman_r"] > 0.85).all()
+
+    creg = pd.read_parquet(PROCESSED / "city_regressions.parquet")
+    assert len(creg) >= 20
+
+    city_tex = TABLES_DIR / "city_econometrics_table.tex"
+    assert city_tex.exists()
+    assert r"\toprule" in city_tex.read_text(encoding="utf-8")
+
+    for pdf_path in (
+        ROOT / "paper" / "manuscript.pdf",
+        ROOT / "paper" / "supplementary_information.pdf",
+        ROOT / "submission" / "cover_letter.pdf",
+    ):
+        assert pdf_path.exists(), f"Missing compiled PDF: {pdf_path}"
+        assert pdf_path.stat().st_size > 30_000, f"PDF too small: {pdf_path}"
+
+    assert (ROOT / "submission" / "nature_reporting_summary.md").exists()
+    assert (ROOT / "submission" / "submission_manifest.md").exists()
+
+    ms_log = (ROOT / "paper" / "manuscript.log").read_text(encoding="utf-8", errors="ignore")
+    assert not re.search(r"Citation .* undefined|Reference .* undefined|^!", ms_log, re.MULTILINE)
+
+    pre_push = ROOT / ".git" / "hooks" / "pre-push"
+    assert pre_push.exists(), "Missing .git/hooks/pre-push safeguard"
+
+    tree = subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", "HEAD"],
+        cwd=str(ROOT),
+        text=True,
+    ).splitlines()
+    assert len(tree) >= 50
+    forbidden_re = re.compile(
+        r"^(paper/|submission/|output/|data/|public/data/|\.gemini/|\.antigravity/|chats/|transcripts/)"
+        r"|\.(pdf|tex|bib|parquet|dta|png|svg|jsonl)$"
+        r"|(transcript|antigravity|chat_log|session_log)"
+    )
+    bad = [p for p in tree if forbidden_re.search(p)]
+    assert not bad, f"Forbidden paths in code-only Git HEAD: {bad}"
