@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Award, FileText, Printer, Share2 } from 'lucide-react';
 import { usePipelineBundle } from '../engine/pipelineLoader';
 import { EDITORIAL_PALETTE } from '../engine/editorialPalette';
+import { CityExplorerPanel } from './CityExplorerPanel';
 
 export const ScorecardBriefView: React.FC = () => {
   const { bundle } = usePipelineBundle();
@@ -577,6 +578,10 @@ export const ScorecardBriefView: React.FC = () => {
             )}
           </section>
         </div>
+      )}
+
+      {(bundle?.cityUrbanOre?.cities?.length ?? 0) > 0 && (
+        <CityExplorerPanel cities={bundle?.cityUrbanOre?.cities ?? []} />
       )}
     </div>
   );

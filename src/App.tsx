@@ -1,7 +1,9 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
+  BookOpen,
   Check,
   CheckCircle2,
+  Copy,
   Database,
   Download,
   FlaskConical,
@@ -10,6 +12,7 @@ import {
   Package,
   Sun,
 } from 'lucide-react';
+import { ExecutiveStoryModal } from './components/ExecutiveStoryModal';
 import { REGION_PROFILES } from './engine/urbanMiningData';
 import { runUrbanMiningSimulation, SimulationParams } from './engine/simulations';
 import { PipelineProvider, usePipelineBundle } from './engine/pipelineLoader';
@@ -116,6 +119,8 @@ function AppContent() {
   const [theme, setTheme] = useState<WorkspaceTheme>('dark');
   const [simParams, setSimParams] = useState<SimulationParams>(initialUrl.params);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedBibtex, setCopiedBibtex] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
   const { bundle, loading: bundleLoading, mode, setMode } = usePipelineBundle();
 
   // Apply URL mode once on mount
@@ -138,6 +143,51 @@ function AppContent() {
       root.classList.remove('dark');
     }
   }, [theme]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const idx = Number(e.key);
+      if (idx >= 1 && idx <= NAV_ITEMS.length) {
+        e.preventDefault();
+        setActiveTab(NAV_ITEMS[idx - 1].id);
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        setActiveTab('scorecard');
+        setTimeout(() => document.getElementById('city-mine-search')?.focus(), 120);
+        return;
+      }
+      if (e.key === '?') {
+        e.preventDefault();
+        setStoryOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const BIBTEX_ENTRY = `@software{sarkodie2026urbanmine,
+  author       = {Sarkodie, Samuel Asumadu},
+  title        = {{UrbanMine Twin: Dynamic Urban Mining E-Waste Digital Twin & Polyglot Econometric Pipeline}},
+  year         = {2026},
+  version      = {1.0.0},
+  url          = {https://orcid.org/0000-0001-5035-5983}
+}`;
+
+  const handleCopyBibtex = async () => {
+    try {
+      await navigator.clipboard.writeText(BIBTEX_ENTRY);
+      setCopiedBibtex(true);
+      setTimeout(() => setCopiedBibtex(false), 1800);
+    } catch {
+      setCopiedBibtex(false);
+    }
+  };
 
   const activeMeta = NAV_ITEMS.find((n) => n.id === activeTab) ?? NAV_ITEMS[0];
 
@@ -217,7 +267,7 @@ function AppContent() {
   author       = {Sarkodie, Samuel Asumadu},
   title        = {{UrbanMine Twin: Dynamic Urban Mining E-Waste Digital Twin & Polyglot Econometric Pipeline}},
   year         = {2026},
-  version      = {0.2.0},
+  version      = {1.0.0},
   url          = {https://orcid.org/0000-0001-5035-5983}
 }
 `;
@@ -246,6 +296,12 @@ function AppContent() {
       entries.push({
         path: 'tables/sdm_sfa_table.tex',
         content: bundle.latexTables.sdmSfaTex,
+      });
+    }
+    if (bundle?.latexTables?.cityEconometricsTex) {
+      entries.push({
+        path: 'tables/city_econometrics_table.tex',
+        content: bundle.latexTables.cityEconometricsTex,
       });
     }
 
@@ -305,6 +361,24 @@ function AppContent() {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setStoryOpen(true)}
+              title="60-Second Executive Story Walkthrough (Shortcut: ?)"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#143a52] rounded-md hover:bg-[#1c4e6d] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              60s Story
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyBibtex}
+              title="Copy BibTeX Citation"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#18181b] dark:text-[#f3f1ed] bg-[#faf8f4] dark:bg-[#1d1d1d] border border-[#cfc8be] dark:border-[#333333] rounded-md hover:bg-[#ebe6dd] dark:hover:bg-[#262626] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              {copiedBibtex ? <Check className="w-3.5 h-3.5 text-[#0f766e]" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedBibtex ? 'BibTeX Copied' : 'BibTeX'}
+            </button>
             <button
               type="button"
               onClick={handleCopyShareLink}
@@ -516,6 +590,11 @@ function AppContent() {
       </main>
 
       {/* Quiet Institutional Footer */}
+      <ExecutiveStoryModal
+        open={storyOpen}
+        onClose={() => setStoryOpen(false)}
+        onJumpToTab={(tab) => setActiveTab(tab)}
+      />
       <footer className="bg-[#f5f2ec] dark:bg-[#141414] border-t border-[#cfc8be] dark:border-[#262626] mt-10">
         <div className="max-w-[1440px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-[#57534e] dark:text-[#8c857d]">
           <div>

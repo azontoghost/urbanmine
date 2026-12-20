@@ -145,6 +145,39 @@ export interface PipelineBundle {
     cityEconometricsTex?: string;
   };
   cityInequality?: CityInequalityBundle;
+  cityWKernelRobustness?: {
+    modelId: string;
+    kernelLabel: string;
+    depvar: string;
+    rhoSpatial: number;
+    rhoSe: number;
+    keyPolicyOrHubCoef: number;
+    baselCoef: number | null;
+    logLik: number;
+  }[];
+  hubCounterfactuals?: {
+    gadm_id: string;
+    iso3: string;
+    hub_name: string;
+    current_informal_kt: number;
+    formalized_50pct_kt: number;
+    unlocked_crm_musd: number;
+    avoided_toxicity_musd: number;
+    ghg_abated_ktco2e: number;
+    carbon_rev_85_musd: number;
+    carbon_rev_150_musd: number;
+    total_gain_85_musd: number;
+    total_gain_150_musd: number;
+  }[];
+  customsWatchlist?: {
+    rank: number;
+    originIso3: string;
+    destIso3: string;
+    hsCategory: string;
+    anomalyIndex: number;
+    excessTonnes: number;
+    dominantDriver: string;
+  }[];
   rubinDiagnostics?: {
     imputationsM: number;
     globalHubsMeanKt: number;

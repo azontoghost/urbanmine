@@ -302,10 +302,39 @@ def test_exiobase_city_inequality_submission_and_git_policy() -> None:
 
     creg = pd.read_parquet(PROCESSED / "city_regressions.parquet")
     assert len(creg) >= 20
+    assert {"M5_SDM_Ore_3000", "M7_SDM_Ore_1500"}.issubset(set(creg["model_id"].unique()))
+
+    for pq_name in (
+        "hub_counterfactual_impact.parquet",
+        "customs_port_watchlist.parquet",
+        "city_tier_heterogeneity.parquet",
+    ):
+        pq_path = PROCESSED / pq_name
+        assert pq_path.exists(), f"Missing processed table: {pq_path}"
+        assert len(pd.read_parquet(pq_path)) > 0
+
+    csdid_tex = (TABLES_DIR / "csdid_policy_table.tex").read_text(encoding="utf-8")
+    assert r"epr\_basel\_enforcement" not in csdid_tex
+    assert r"right\_to\_repair" not in csdid_tex
 
     city_tex = TABLES_DIR / "city_econometrics_table.tex"
     assert city_tex.exists()
     assert r"\toprule" in city_tex.read_text(encoding="utf-8")
+
+    ms_tex = (ROOT / "paper" / "manuscript.tex").read_text(encoding="utf-8")
+    assert r"\linenumbers" in ms_tex
+
+    def _wc(s: str) -> int:
+        s = re.sub(r"\\begin\{equation\}.*?\\end\{equation\}", " ", s, flags=re.S)
+        s = re.sub(r"\\begin\{figure\}.*?\\end\{figure\}", " ", s, flags=re.S)
+        s = re.sub(r"\\begin\{table\}.*?\\end\{table\}", " ", s, flags=re.S)
+        s = re.sub(r"\\[a-zA-Z]+\*?(\[[^\]]*\])?(\{[^}]*\})?", " ", s)
+        return len(re.findall(r"[A-Za-z0-9]+", s))
+
+    intro_m = re.search(r"\\section\*\{Introduction\}(.*?)\\section\*\{Methods\}", ms_tex, re.S)
+    meth_m = re.search(r"\\section\*\{Methods\}(.*?)\\section\*\{Data Availability\}", ms_tex, re.S)
+    assert intro_m and _wc(intro_m.group(1)) >= 2800
+    assert meth_m and _wc(meth_m.group(1)) >= 1000
 
     for pdf_path in (
         ROOT / "paper" / "manuscript.pdf",

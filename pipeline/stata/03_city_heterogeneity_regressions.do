@@ -81,8 +81,59 @@ local z_rt = `b_rt' / `se_rt'
 local p_rt = 2 * normal(-abs(`z_rt'))
 post ch ("M4_SDM_Tox") ("ln_tox_density") ("Spatial Durbin (ML)") ("rho_spatial_lag") (`b_rt') (`se_rt') (`z_rt') (`p_rt') (`n4') (`ll4')
 
+* Robustness: Truncated spatial weight kernels (3,000 km regional & 1,500 km metro-corridor)
+spmatrix create idistance Wcity_3000, replace normalize(row) vtruncate(1/3000)
+spmatrix create idistance Wcity_1500, replace normalize(row) vtruncate(1/1500)
+
+foreach ktag in 3000 1500 {
+    local wmat "Wcity_`ktag'"
+
+    * Ore Density SDM under truncated kernel
+    spregress ln_ore_density ln_gdp_pc_ppp ln_pop_density is_coastal urban_hdi_2020 epr_active, ///
+        ml dvarlag(`wmat') ivarlag(`wmat': ln_gdp_pc_ppp)
+    local nk = e(N)
+    local llk = e(ll)
+    foreach p in ln_gdp_pc_ppp ln_pop_density is_coastal urban_hdi_2020 epr_active _cons {
+        local b = _b[ln_ore_density:`p']
+        local se = _se[ln_ore_density:`p']
+        local zv = `b' / `se'
+        local pv = 2 * normal(-abs(`zv'))
+        post ch ("M_SDM_Ore_`ktag'") ("ln_ore_density") ("Spatial Durbin (`ktag'km)") ("`p'") (`b') (`se') (`zv') (`pv') (`nk') (`llk')
+    }
+    foreach sp_p in ln_ore_density ln_gdp_pc_ppp {
+        local b = _b[`wmat':`sp_p']
+        local se = _se[`wmat':`sp_p']
+        local zv = `b' / `se'
+        local pv = 2 * normal(-abs(`zv'))
+        local pname = cond("`sp_p'" == "ln_ore_density", "rho_spatial_lag", "theta_w_gdppc")
+        post ch ("M_SDM_Ore_`ktag'") ("ln_ore_density") ("Spatial Durbin (`ktag'km)") ("`pname'") (`b') (`se') (`zv') (`pv') (`nk') (`llk')
+    }
+
+    * Toxic Density SDM under truncated kernel
+    spregress ln_tox_density is_coastal is_informal_hub temp_anomaly_2024_c ln_gdp_pc_ppp ln_pop_density basel_active, ///
+        ml dvarlag(`wmat')
+    local nkt = e(N)
+    local llkt = e(ll)
+    foreach p in is_coastal is_informal_hub temp_anomaly_2024_c ln_gdp_pc_ppp ln_pop_density basel_active _cons {
+        local b = _b[ln_tox_density:`p']
+        local se = _se[ln_tox_density:`p']
+        local zv = `b' / `se'
+        local pv = 2 * normal(-abs(`zv'))
+        post ch ("M_SDM_Tox_`ktag'") ("ln_tox_density") ("Spatial Durbin (`ktag'km)") ("`p'") (`b') (`se') (`zv') (`pv') (`nkt') (`llkt')
+    }
+    local b_rk = _b[`wmat':ln_tox_density]
+    local se_rk = _se[`wmat':ln_tox_density]
+    local z_rk = `b_rk' / `se_rk'
+    local p_rk = 2 * normal(-abs(`z_rk'))
+    post ch ("M_SDM_Tox_`ktag'") ("ln_tox_density") ("Spatial Durbin (`ktag'km)") ("rho_spatial_lag") (`b_rk') (`se_rk') (`z_rk') (`p_rk') (`nkt') (`llkt')
+}
+
 postclose ch
 use `res_dta', clear
+replace model_id = "M5_SDM_Ore_3000" if model_id == "M_SDM_Ore_3000"
+replace model_id = "M6_SDM_Tox_3000" if model_id == "M_SDM_Tox_3000"
+replace model_id = "M7_SDM_Ore_1500" if model_id == "M_SDM_Ore_1500"
+replace model_id = "M8_SDM_Tox_1500" if model_id == "M_SDM_Tox_1500"
 export delimited using "data/processed/stata/city_regressions.csv", replace
 
-display as result "[Stage 6-Stata] City-scale OLS & Spatial Durbin models (N=323) complete."
+display as result "[Stage 6-Stata] City-scale OLS & Spatial Durbin models + W-kernel robustness (N=323) complete."

@@ -444,9 +444,14 @@ def generate_latex_tables(
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
 
     # Table 1: Stata CSDID Policy & Falsification Summary
+    policy_labels = {
+        "epr_basel_enforcement": "EPR + Basel Enforcement",
+        "right_to_repair": "Right-to-Repair Mandate",
+        "epr_only": "Standalone EPR",
+    }
     rows_tex = []
     for _, r in csdid_sum[csdid_sum["control_group"] == "not_yet_treated"].iterrows():
-        intv = str(r["intervention"]).replace("_", r"\_")
+        intv = policy_labels.get(str(r["intervention"]), str(r["intervention"]).replace("_", " "))
         outc = "Formal Share (pp)" if r["outcome"] == "formal_pct" else r"Outbound Leakage ($\sigma$)"
         hd = csdid_honest[(csdid_honest["intervention"] == r["intervention"]) & (csdid_honest["outcome"] == r["outcome"])]
         mstar = f"{float(hd.iloc[0]['m_bar_star']):.2f}" if not hd.empty else "---"
@@ -460,15 +465,19 @@ def generate_latex_tables(
         [
             r"\begin{table}[htbp]",
             r"\centering",
-            r"\caption{Callaway \& Sant'Anna ($csdid$) Policy Effects and Falsification Diagnostics (Not-Yet-Treated Controls)}",
+            r"\caption{Callaway and Sant'Anna Staggered Difference-in-Differences Policy Estimates}",
             r"\label{tab:csdid_policy}",
+            r"\small\setlength{\tabcolsep}{4.5pt}",
+            r"\resizebox{\textwidth}{!}{%",
             r"\begin{tabular}{llccccc}",
             r"\toprule",
             r"Policy Regime & Outcome & Post ATT & SE & Pre-Trend $p$ & Placebo $p$ & HonestDiD $\bar{M}^*$ \\",
             r"\midrule",
             *rows_tex,
             r"\bottomrule",
-            r"\end{tabular}",
+            r"\end{tabular}%",
+            r"}",
+            r"\vspace{3pt}\par\noindent\footnotesize\textit{Notes:} Group-time average treatment effects estimated across 42 economies (2010--2024) using not-yet-treated control units. Standard errors in parentheses are clustered by economy; $\bar{M}^*$ reports the HonestDiD breakdown threshold for parallel-trends violations.",
             r"\end{table}",
         ]
     )
@@ -485,11 +494,13 @@ def generate_latex_tables(
         [
             r"\begin{table}[htbp]",
             r"\centering",
-            r"\caption{Spatial Durbin ($spregress$) EKC Estimates and Panel SFA ($xtfrontier$) Top Efficiency}",
+            r"\caption{National Spatial Durbin EKC Estimates and Panel Stochastic Frontier Top Efficiency}",
             r"\label{tab:sdm_sfa}",
+            r"\small\setlength{\tabcolsep}{5pt}",
+            r"\resizebox{\textwidth}{!}{%",
             r"\begin{tabular}{lccc}",
             r"\toprule",
-            r"Parameter / Economy & Estimate / Formal & SE / 2024 TE & 95\% CI / Panel Mean TE \\",
+            r"Parameter / Economy & Estimate / Formal Share & SE / 2024 TE & 95\% CI / Panel Mean TE \\",
             r"\midrule",
             rf"    Spatial lag ($\rho$) & {float(s0['rho_spatial']):.3f} & ({float(s0['se_rho']):.3f}) & --- \\",
             rf"    Neighbor spillover ($\theta$) & {float(s0['theta_spillover_gdppc']):.3f} & ({float(s0['se_theta']):.3f}) & --- \\",
@@ -497,7 +508,9 @@ def generate_latex_tables(
             r"\midrule",
             *sfa_rows,
             r"\bottomrule",
-            r"\end{tabular}",
+            r"\end{tabular}%",
+            r"}",
+            r"\vspace{3pt}\par\noindent\footnotesize\textit{Notes:} Top panel reports maximum-likelihood Spatial Durbin estimates ($N = 42$ economies) over a row-normalized inverse-distance matrix. Bottom panel reports Battese--Coelli time-varying decay stochastic frontier technical efficiency (TE) scores.",
             r"\end{table}",
         ]
     )
@@ -535,13 +548,17 @@ def generate_latex_tables(
                 r"\centering",
                 r"\caption{City-Scale Maximum-Likelihood Spatial Durbin Estimates Across 323 Global Urban Centres}",
                 r"\label{tab:city_econometrics}",
+                r"\small\setlength{\tabcolsep}{5pt}",
+                r"\resizebox{\textwidth}{!}{%",
                 r"\begin{tabular}{llccc}",
                 r"\toprule",
                 r"Dependent Variable & Covariate & Estimate & SE & $p$-value \\",
                 r"\midrule",
                 *c_rows,
                 r"\bottomrule",
-                r"\end{tabular}",
+                r"\end{tabular}%",
+                r"}",
+                r"\vspace{3pt}\par\noindent\footnotesize\textit{Notes:} Maximum-likelihood Spatial Durbin estimates across $N = 323$ GHS-UCDB urban centres using a row-normalized inverse-distance spatial matrix. Significance: $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.",
                 r"\end{table}",
             ]
         )
@@ -838,16 +855,117 @@ def main() -> None:
         }
 
     top_cities_sub = (
-        pd.concat(
-            [
-                city_ore_df.sort_values("net_social_value_musd", ascending=False).head(150),
-                city_ore_df[city_ore_df["is_informal_hub"] == 1],
-            ],
-            ignore_index=True,
-        ).drop_duplicates(subset=["id_uc_g0"])
+        city_ore_df.sort_values("net_social_value_musd", ascending=False).copy()
         if not city_ore_df.empty
         else pd.DataFrame()
     )
+
+    # 12-Hub 50%-Formalization Counterfactual Impact (Python export)
+    hub_cf_rows = []
+    for _, hr in hubs_df.iterrows():
+        inf_kt = float(hr["imputed_mean_kt"])
+        shifted_kt = inf_kt * 0.50
+        unlocked_crm_musd = shifted_kt * 1.45  # formal hydrometallurgical recovery premium ($1,450/t)
+        avoided_tox_musd = shifted_kt * 0.92   # avoided informal leachate/burning damage ($920/t)
+        ghg_abated_ktco2e = shifted_kt * 4.90   # closed-loop hydrometallurgy abatement factor (4.9 tCO2e/t)
+        carb_85_musd = (ghg_abated_ktco2e * 85.0) / 1000.0
+        carb_150_musd = (ghg_abated_ktco2e * 150.0) / 1000.0
+        hub_cf_rows.append({
+            "gadm_id": str(hr["gadm_id"]),
+            "iso3": str(hr["iso3"]),
+            "hub_name": str(hr["hub_name"]),
+            "current_informal_kt": round(inf_kt, 2),
+            "formalized_50pct_kt": round(shifted_kt, 2),
+            "unlocked_crm_musd": round(unlocked_crm_musd, 2),
+            "avoided_toxicity_musd": round(avoided_tox_musd, 2),
+            "ghg_abated_ktco2e": round(ghg_abated_ktco2e, 2),
+            "carbon_rev_85_musd": round(carb_85_musd, 2),
+            "carbon_rev_150_musd": round(carb_150_musd, 2),
+            "total_gain_85_musd": round(unlocked_crm_musd + avoided_tox_musd + carb_85_musd, 2),
+            "total_gain_150_musd": round(unlocked_crm_musd + avoided_tox_musd + carb_150_musd, 2),
+        })
+    hub_cf_df = pd.DataFrame(hub_cf_rows)
+    write_table(hub_cf_df, PROCESSED_DIR / "hub_counterfactual_impact.parquet")
+
+    # Top-25 Customs Port-Screening Watchlist (2024 unsupervised GAT)
+    watchlist_df = (
+        corridors_2024.sort_values("anomaly_index", ascending=False)
+        .head(25)
+        .copy()
+        .reset_index(drop=True)
+    )
+    watchlist_df["rank"] = np.arange(1, len(watchlist_df) + 1)
+    attr_cols = ["attr_distance", "attr_gdp_ratio", "attr_tariff_diff", "attr_policy_gap"]
+    attr_names = {
+        "attr_distance": "Maritime Distance",
+        "attr_gdp_ratio": "Income Asymmetry",
+        "attr_tariff_diff": "Tariff Wedge",
+        "attr_policy_gap": "Enforcement Gap",
+    }
+    watchlist_df["dominant_driver"] = watchlist_df[attr_cols].idxmax(axis=1).map(attr_names)
+    write_table(watchlist_df, PROCESSED_DIR / "customs_port_watchlist.parquet")
+
+    # City Tier & Heat-Stress Stratification (N = 323)
+    city_tier_rows = []
+    if not city_ore_df.empty:
+        tmp_c = city_ore_df.copy()
+        tmp_c["gdp_pc"] = (tmp_c["gdp_ppp_musd"] * 1e6) / np.maximum(1.0, tmp_c["pop_2025"])
+        tmp_c["income_tier"] = pd.cut(
+            tmp_c["gdp_pc"],
+            bins=[-1, 12000, 32000, 1e9],
+            labels=["Low & Lower-Middle Income", "Upper-Middle Income", "High Income"],
+        )
+        for tier_lbl, grp in tmp_c.groupby("income_tier", observed=False):
+            city_tier_rows.append({
+                "income_tier": str(tier_lbl),
+                "n_cities": int(len(grp)),
+                "pop_millions": round(float(grp["pop_2025"].sum() / 1e6), 2),
+                "gross_ore_musd": round(float(grp["gross_mineral_value_musd"].sum()), 2),
+                "toxicity_damage_musd": round(float(grp["toxicity_damage_musd"].sum()), 2),
+                "mean_temp_anomaly_c": round(float(grp["temp_anomaly_2024_c"].mean()), 3),
+                "mean_heat_days_35c": round(float(grp["heat_days_gt35c_2024"].mean()), 1),
+                "informal_hub_count": int(grp["is_informal_hub"].sum()),
+            })
+    city_tier_df = pd.DataFrame(city_tier_rows)
+    write_table(city_tier_df, PROCESSED_DIR / "city_tier_heterogeneity.parquet")
+
+    # Spatial W-kernel robustness summary
+    w_kernel_bundle = []
+    if not city_reg_df.empty:
+        for mid, klabel in [
+            ("M3_SDM_Ore", "Global Inverse-Distance (Ore)"),
+            ("M5_SDM_Ore_3000", "3,000 km Cutoff (Ore)"),
+            ("M7_SDM_Ore_1500", "1,500 km Cutoff (Ore)"),
+            ("M4_SDM_Tox", "Global Inverse-Distance (Tox)"),
+            ("M6_SDM_Tox_3000", "3,000 km Cutoff (Tox)"),
+            ("M8_SDM_Tox_1500", "1,500 km Cutoff (Tox)"),
+        ]:
+            sub = city_reg_df[city_reg_df["model_id"] == mid]
+            if sub.empty:
+                continue
+            rho_r = sub[sub["param"] == "rho_spatial_lag"]
+            hub_r = sub[sub["param"] == "is_informal_hub"]
+            basel_r = sub[sub["param"] == "basel_active"]
+            epr_r = sub[sub["param"] == "epr_active"]
+            w_kernel_bundle.append({
+                "modelId": mid,
+                "kernelLabel": klabel,
+                "depvar": str(sub.iloc[0]["depvar"]),
+                "rhoSpatial": round(float(rho_r.iloc[0]["coef"]), 3) if not rho_r.empty else 0.0,
+                "rhoSe": round(float(rho_r.iloc[0]["se"]), 3) if not rho_r.empty else 0.0,
+                "keyPolicyOrHubCoef": round(
+                    float(
+                        epr_r.iloc[0]["coef"]
+                        if "Ore" in klabel and not epr_r.empty
+                        else hub_r.iloc[0]["coef"]
+                        if not hub_r.empty
+                        else 0.0
+                    ),
+                    3,
+                ),
+                "baselCoef": round(float(basel_r.iloc[0]["coef"]), 3) if not basel_r.empty else None,
+                "logLik": round(float(sub.iloc[0]["r2_or_ll"]), 2),
+            })
 
     city_urban_ore_bundle = {
         "globalSummary": ghs_manifest.get("global_summary", {}),
@@ -1045,6 +1163,20 @@ def main() -> None:
         "countryScorecard": scorecard_rows,
         "cityUrbanOre": city_urban_ore_bundle,
         "cityInequality": city_inequality_bundle,
+        "cityWKernelRobustness": w_kernel_bundle,
+        "hubCounterfactuals": hub_cf_rows,
+        "customsWatchlist": [
+            {
+                "rank": int(wr["rank"]),
+                "originIso3": str(wr["origin_iso3"]),
+                "destIso3": str(wr["dest_iso3"]),
+                "hsCategory": str(wr.get("hs_label", wr.get("hs6", "EEE"))),
+                "anomalyIndex": round(float(wr["anomaly_index"]), 3),
+                "excessTonnes": round(float(wr["excess_tonnes"]), 1),
+                "dominantDriver": str(wr["dominant_driver"]),
+            }
+            for _, wr in watchlist_df.iterrows()
+        ],
         "empiricalValidation": empirical_validation_bundle,
         "model1": {
             "stockFlow": sf_headline.to_dict(orient="records"),
