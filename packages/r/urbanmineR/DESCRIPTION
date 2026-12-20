@@ -1,0 +1,9 @@
+Package: urbanmineR
+Type: Package
+Title: Space-Time BYM2 Informal E-Waste Imputation and Polar SDA Tools
+Version: 0.2.0
+Authors@R: person("Samuel Asumadu", "Sarkodie", email = "asumadusarkodiesamuel@yahoo.com", role = c("aut", "cre"), comment = c(ORCID = "0000-0001-5035-5983"))
+Description: Hierarchical spatial-temporal BYM2 Bayesian imputation and polar-average structural decomposition helpers for UrbanMine Twin.
+License: MIT
+Encoding: UTF-8
+Imports: Matrix, MASS, stats

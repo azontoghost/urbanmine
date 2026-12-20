@@ -1,0 +1,24 @@
+{
+  "title": "UrbanMine Twin: City-Scale Dynamic Urban Mining E-Waste Digital Twin & Polyglot Econometric Research Pipeline",
+  "version": "1.0.0",
+  "license": "MIT",
+  "upload_type": "software",
+  "description": "Reproducible Python, R, and Stata research pipeline and interactive TypeScript workbench linking 323 global urban centres (GHS-UCDB R2024A), bilateral electronic and waste trade (CEPII BACI V202601), urban climate reanalysis (ERA5-Land and NASA POWER), EXIOBASE 3.8.2 MRIO tables, Bayesian space-time imputation, and staggered Difference-in-Differences policy evaluation.",
+  "creators": [
+    {
+      "name": "Sarkodie, Samuel Asumadu",
+      "affiliation": "Independent Researcher",
+      "orcid": "0000-0001-5035-5983"
+    }
+  ],
+  "keywords": [
+    "urban mining",
+    "e-waste",
+    "critical minerals",
+    "graph attention network",
+    "spatial econometrics",
+    "callaway-santanna did",
+    "exiobase",
+    "ghs-ucdb"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "UrbanMine Twin",
+  "description": "Dynamic Urban Mining E-Waste Digital Twin & Polyglot Econometric Research Workbench (Python · R · Stata) for Weibull stock-flow modeling, criticality-toxicity valuation, GNN trade leakage detection, and Callaway-Sant'Anna EPR policy evaluation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,108 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'IBM Plex Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .font-serif-math,
+  .font-editorial-serif {
+    font-family: var(--font-serif);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision range slider styling — High-fidelity editorial crimson accent */
+input[type="range"].sci-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #c7bfb4;
+  border-radius: 2px;
+  outline: none;
+}
+
+.dark input[type="range"].sci-slider {
+  background: #333333;
+}
+
+input[type="range"].sci-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: #c81e1e;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 1px #c81e1e;
+  cursor: pointer;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark input[type="range"].sci-slider::-webkit-slider-thumb {
+  background: #ef4444;
+  border: 1.5px solid #0f0f0f;
+  box-shadow: 0 0 0 1px #ef4444;
+}
+
+input[type="range"].sci-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].sci-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.35);
+}
+
+input[type="range"].sci-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: #c81e1e;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 1px #c81e1e;
+  cursor: pointer;
+}
+
+.dark input[type="range"].sci-slider::-moz-range-thumb {
+  background: #ef4444;
+  border: 1.5px solid #0f0f0f;
+  box-shadow: 0 0 0 1px #ef4444;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  header,
+  footer,
+  aside,
+  .print\:hidden {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  figure,
+  section {
+    break-inside: avoid;
+    border-color: #d6d3cb !important;
+  }
+}

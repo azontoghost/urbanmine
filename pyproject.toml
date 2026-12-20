@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "urbanmine-twin"
+version = "0.1.0"
+description = "Dynamic Urban Mining E-Waste Digital Twin & Polyglot Econometric Research Pipeline (Python -> R -> Stata)"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Samuel Asumadu Sarkodie", email = "asumadusarkodiesamuel@yahoo.com" },
+]
+keywords = [
+  "urban-mining",
+  "e-waste",
+  "weibull-stock-flow",
+  "graph-neural-network",
+  "bym2-spatial-bayesian",
+  "callaway-santanna-did",
+  "mrio",
+  "stochastic-optimization",
+]
+dependencies = [
+  "numpy>=2.0",
+  "scipy>=1.13",
+  "pandas>=2.2",
+  "polars>=1.0",
+  "pyarrow>=18.0",
+  "pyreadstat>=1.2",
+  "requests>=2.31",
+  "matplotlib>=3.9",
+  "scikit-learn>=1.5",
+]
+
+[project.urls]
+ORCID = "https://orcid.org/0000-0001-5035-5983"

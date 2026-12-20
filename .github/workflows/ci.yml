@@ -1,0 +1,33 @@
+name: UrbanMine Twin CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Python dependencies
+        run: pip install -e . pytest flask
+      - name: Run Python pipeline & tests
+        run: |
+          python pipeline/python/00_ingest_public_data.py --use-cache || python pipeline/python/00_ingest_public_data.py
+          python pipeline/python/01_weibull_urban_mining.py
+          python pipeline/python/02_trade_leakage_gnn.py
+          python pipeline/python/03_mrio_valorization.py
+          pytest -v tests/test_pipeline.py
+      - name: Install Node dependencies & verify build
+        run: |
+          npm install --legacy-peer-deps
+          npx tsc --noEmit
+          npm run build

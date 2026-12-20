@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "UrbanMine Twin: Dynamic Urban Mining E-Waste Digital Twin & Polyglot Econometric Research Pipeline"
+message: "If you use this software or dataset, please cite it using these metadata."
+type: software
+authors:
+  - family-names: Sarkodie
+    given-names: Samuel Asumadu
+    affiliation: "Independent Researcher"
+    email: "asumadusarkodiesamuel@yahoo.com"
+    orcid: "https://orcid.org/0000-0001-5035-5983"
+keywords:
+  - urban mining
+  - e-waste
+  - weibull stock-flow
+  - graph attention network
+  - bym2 spatial bayesian
+  - callaway sant-anna did
+  - mrio
+  - stochastic optimization
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-14"

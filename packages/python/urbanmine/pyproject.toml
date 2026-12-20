@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "urbanmine"
+version = "0.2.0"
+description = "Dynamic Weibull Stock-Flow Urban Mining, Criticality-Toxicity Valuation, and Temporal GAT Leakage Detection"
+requires-python = ">=3.10"
+authors = [
+  { name = "Samuel Asumadu Sarkodie", email = "asumadusarkodiesamuel@yahoo.com" },
+]
+dependencies = ["numpy>=2.0", "scipy>=1.13", "pandas>=2.2"]
+
+[project.urls]
+ORCID = "https://orcid.org/0000-0001-5035-5983"
