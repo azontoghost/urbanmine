@@ -11,4 +11,4 @@
 
 {title:Author}
 {pstd}
-Samuel Asumadu Sarkodie (Independent Researcher), ORCID: https://orcid.org/0000-0001-5035-5983
+Samuel Asumadu Sarkodie (El99Link Research and Technologies LTD, Kumasi, Ghana), ORCID: https://orcid.org/0000-0001-5035-5983
